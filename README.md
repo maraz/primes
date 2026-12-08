@@ -1,9 +1,11 @@
 # primes
-Program to explore the distribution of prime numbers (64-bit arithmetic, applying the Sieve of Eratosthenes)
+Program to explore the distribution of prime numbers (64-bit arithmetic, applying the 'segmented' Sieve of Eratosthenes [*])
 
 Computes the number of primes up to a limit, the numbers of 'twin primes', as well as the max. 'distance' between
 successive primes. Also computes known approximations of the counts of primes
 and twin primes.
+
+[*] cf. https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes#Segmented_sieve
 
 License: 3-clause BSD.
 
