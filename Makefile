@@ -3,7 +3,7 @@ CFLAGS  ?= -std=c11 -O3 -Wall -Wextra -pedantic
 LDLIBS  := -lm
 OMPFLAGS ?= -fopenmp
 
-.PHONY: all test test-long omp test-omp clean
+.PHONY: all test test-long omp test-omp bench clean
 
 all: primes
 
@@ -36,6 +36,14 @@ omp/primes_omp: omp/main_omp.o omp/sieve_omp.o
 tests/unit_test_omp: tests/unit_test.c tests/ref.h omp/sieve_omp.o sieve.h
 	$(CC) $(CFLAGS) $(OMPFLAGS) -I. -o $@ tests/unit_test.c omp/sieve_omp.o $(LDLIBS)
 
+# Micro-benchmark (bench/README.md): 64-bit vs 128-bit modulo, as needed to
+# locate each base prime's first multiple in a window with a 128-bit origin.
+bench: bench/modbench
+	./bench/modbench
+
+bench/modbench: bench/modbench.c
+	$(CC) $(CFLAGS) -o $@ bench/modbench.c
+
 # Fast tests: unit tests + command-line tests.
 test: primes tests/unit_test tests/refprimes
 	./tests/unit_test
@@ -54,4 +62,4 @@ test-omp: omp/primes_omp tests/unit_test_omp tests/refprimes
 
 clean:
 	rm -f primes *.o tests/unit_test tests/refprimes \
-	      omp/primes_omp omp/*.o tests/unit_test_omp
+	      omp/primes_omp omp/*.o tests/unit_test_omp bench/modbench

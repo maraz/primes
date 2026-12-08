@@ -6,6 +6,7 @@
 *.o
 primes
 primes_omp
+bench/modbench
 tests/unit_test
 tests/unit_test_omp
 tests/refprimes
