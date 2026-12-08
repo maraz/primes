@@ -19,15 +19,19 @@ tests/unit_test: tests/unit_test.c tests/ref.h sieve.o sieve.h
 tests/refprimes: tests/refprimes.c tests/ref.h
 	$(CC) $(CFLAGS) -o $@ tests/refprimes.c
 
-# OpenMP version (omp/README.md): the same program, linked with omp/sieve_omp.c.
-# Threads: OMP_NUM_THREADS (default: one per core).
+# OpenMP version (omp/README.md): main.c compiled with OpenMP (which adds the
+# -j option), linked with omp/sieve_omp.c.
+# Threads: -j T, else OMP_NUM_THREADS, else one per core.
 omp: omp/primes_omp
+
+omp/main_omp.o: main.c sieve.h
+	$(CC) $(CFLAGS) $(OMPFLAGS) -c -o $@ main.c
 
 omp/sieve_omp.o: omp/sieve_omp.c sieve.h
 	$(CC) $(CFLAGS) $(OMPFLAGS) -I. -c -o $@ omp/sieve_omp.c
 
-omp/primes_omp: main.o omp/sieve_omp.o
-	$(CC) $(CFLAGS) $(OMPFLAGS) -o $@ main.o omp/sieve_omp.o $(LDLIBS)
+omp/primes_omp: omp/main_omp.o omp/sieve_omp.o
+	$(CC) $(CFLAGS) $(OMPFLAGS) -o $@ omp/main_omp.o omp/sieve_omp.o $(LDLIBS)
 
 tests/unit_test_omp: tests/unit_test.c tests/ref.h omp/sieve_omp.o sieve.h
 	$(CC) $(CFLAGS) $(OMPFLAGS) -I. -o $@ tests/unit_test.c omp/sieve_omp.o $(LDLIBS)

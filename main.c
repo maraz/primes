@@ -3,6 +3,7 @@
  *          Sieve of Eratosthenes, using 64-bit arithmetic throughout.
  *
  *   primes [-s START] [-l | -t] [-f] N
+ *   primes_omp [-s START] [-l | -t] [-f] [-j T] N     (OpenMP build, omp/)
  *
  * Counts the primes in START..N (default START = 1), reports the count and
  * its percentage of the integers checked, the largest gap between
@@ -24,6 +25,10 @@
 
 #include "sieve.h"
 
+#ifdef _OPENMP
+#include <omp.h>
+#endif
+
 _Static_assert(ULLONG_MAX >= UINT64_MAX, "unsigned long long must hold 64 bits");
 
 #define FORCE_THRESHOLD   100000000000ULL   /* 10^11 integers: needs -f above this */
@@ -31,13 +36,25 @@ _Static_assert(ULLONG_MAX >= UINT64_MAX, "unsigned long long must hold 64 bits")
 #define WINDOW_PARTS      10
 #define MAX_ROWS          24
 #define MAX_COLS          7
+#define MAX_THREADS       1024              /* upper bound for -j */
+
+/* -j only exists in the OpenMP build (omp/primes_omp). */
+#ifdef _OPENMP
+#define OPTSTRING         "s:ltfj:h"
+#define USAGE_J_SYNOPSIS  " [-j T]"
+#define USAGE_J           "  -j T      sieve with T threads (default: OMP_NUM_THREADS, or one per core)\n"
+#else
+#define OPTSTRING         "s:ltfh"
+#define USAGE_J_SYNOPSIS  ""
+#define USAGE_J           ""
+#endif
 
 static const char *prog = "primes";
 
 static void usage(FILE *f)
 {
     fprintf(f,
-        "Usage: %s [-s START] [-l | -t] [-f] N\n"
+        "Usage: %s [-s START] [-l | -t] [-f]" USAGE_J_SYNOPSIS " N\n"
         "Count the primes and twin prime pairs in START..N with a segmented\n"
         "Sieve of Eratosthenes (64-bit arithmetic: 1 <= START <= N <= 18446744073709551615).\n"
         "\n"
@@ -45,6 +62,7 @@ static void usage(FILE *f)
         "  -l        also list every prime found, one per line\n"
         "  -t        also list every twin prime pair, as \"p p+2\" one per line\n"
         "  -f        allow ranges of more than 10^11 integers (long runs)\n"
+        USAGE_J
         "  -h        show this help\n"
         "\n"
         "Numbers may be plain digits or written as AeB, e.g. 1e12 = 10^12.\n",
@@ -265,18 +283,19 @@ static void print_time(double secs)
 int main(int argc, char **argv)
 {
     uint64_t start = 1, n = 0;
-    const char *start_arg = NULL, *why;
+    const char *start_arg = NULL, *threads_arg = NULL, *why;
     int list = 0, list_twins = 0, force = 0, opt;
 
     if (argc > 0 && argv[0][0])
         prog = strrchr(argv[0], '/') ? strrchr(argv[0], '/') + 1 : argv[0];
 
-    while ((opt = getopt(argc, argv, "s:ltfh")) != -1) {
+    while ((opt = getopt(argc, argv, OPTSTRING)) != -1) {
         switch (opt) {
         case 's': start_arg = optarg; break;
         case 'l': list = 1; break;
         case 't': list_twins = 1; break;
         case 'f': force = 1; break;
+        case 'j': threads_arg = optarg; break;
         case 'h': usage(stdout); return 0;
         default:  usage(stderr); return 2;
         }
@@ -297,6 +316,20 @@ int main(int argc, char **argv)
     if (start_arg && parse_u64(start_arg, &start, &why)) {
         fprintf(stderr, "%s: invalid START '%s': %s\n", prog, start_arg, why);
         return 2;
+    }
+    if (threads_arg) {
+        uint64_t t;
+        if (parse_u64(threads_arg, &t, &why)) {
+            fprintf(stderr, "%s: invalid thread count '%s': %s\n", prog, threads_arg, why);
+            return 2;
+        }
+        if (t < 1 || t > MAX_THREADS) {
+            fprintf(stderr, "%s: the thread count must be between 1 and %d\n", prog, MAX_THREADS);
+            return 2;
+        }
+#ifdef _OPENMP
+        omp_set_num_threads((int)t);
+#endif
     }
     if (n < 1) {
         fprintf(stderr, "%s: N must be at least 1\n", prog);

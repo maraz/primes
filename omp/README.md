@@ -1,13 +1,14 @@
 # primes: OpenMP version
 
 The same program as `../primes`, with the segmented sieve parallelized using
-OpenMP. It takes the same options and prints the same report: every count,
-gap, twin pair and table is identical. Only the `Sieve time` line differs.
+OpenMP. It takes the same options, plus `-j T` for the number of threads, and
+prints the same report: every count, gap, twin pair and table is identical.
+Only the `Sieve time` line differs.
 
 | File | Role |
 |---|---|
 | `sieve_omp.c` | Copy of `../sieve.c` with the multi-segment loop of `sieve_range()` parallelized. Same interface (`../sieve.h`). |
-| `../main.c` | Shared with the serial build, unchanged. |
+| `../main.c` | Shared with the serial build. Compiled with OpenMP (as `omp/main_omp.o`), it adds the `-j T` option; the serial `primes` neither shows nor accepts `-j`. |
 
 `diff sieve.c omp/sieve_omp.c` (from the top folder) shows every difference.
 Any fix to `sieve.c` must also go into `sieve_omp.c`.
@@ -17,10 +18,16 @@ Any fix to `sieve.c` must also go into `sieve_omp.c`.
 ```
 make omp                                  # builds omp/primes_omp
 ./omp/primes_omp -f 2e12                  # one thread per core (OpenMP default)
-OMP_NUM_THREADS=4 ./omp/primes_omp 1e11   # choose the number of threads
+./omp/primes_omp -j 4 1e11                # 4 threads
+OMP_NUM_THREADS=4 ./omp/primes_omp 1e11   # the same, through the environment
 make test-omp                             # unit tests (1 thread, then all cores) + command-line tests
 BIN=./omp/primes_omp ./test.sh --long     # adds pi(10^9) and pi(10^10)
 ```
+
+Number of threads: `-j T` (1 to 1024) if given, else `OMP_NUM_THREADS`, else
+one per core. The sieve may use fewer: never more than there are segments,
+and fewer when the segment buffers would exceed the memory budget (see the
+thread cap below).
 
 It needs a compiler with OpenMP support. GCC and Clang use `-fopenmp`; for
 another flag, override `OMPFLAGS`, e.g. `make omp OMPFLAGS=-fopenmp=libomp`.

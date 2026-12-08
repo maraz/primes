@@ -7,7 +7,8 @@ and twin primes.
 
 License: 3-clause BSD.
 
-A multi-threaded (OpenMP) version is in [omp/](omp/README.md): `make omp` builds `omp/primes_omp`.
+A multi-threaded (OpenMP) version is in [omp/](omp/README.md): `make omp` builds `omp/primes_omp`
+(option `-j T` sets the number of threads).
 
 ----
 

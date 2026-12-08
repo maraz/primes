@@ -5,6 +5,8 @@ set -u
 cd "$(dirname "$0")"
 
 BIN=${BIN:-./primes}
+HAS_J=0                                 # -j exists only in the OpenMP build
+"$BIN" -h 2>/dev/null | grep -q -- '-j T' && HAS_J=1
 REF=./tests/refprimes
 LONG=0
 [[ ${1:-} == --long ]] && LONG=1
@@ -138,6 +140,16 @@ check_twin_list "2^32-10^4 .. 2^32+10^4 vs Miller-Rabin"   4294957296 4294977296
 check_twin_list "10^18 .. 10^18+10^5 vs Miller-Rabin"      1000000000000000000 1000000000000100000
 check_twin_list "2^64-10^4 .. 2^64-1 vs Miller-Rabin"      18446744073709541616 18446744073709551615
 
+if (( HAS_J )); then
+    echo
+    echo "Threads (-j, OpenMP build): the same results for any number of threads"
+    for j in 1 2 3 7; do
+        check_run 5761455    440312    220  47326693    -j $j 1e8
+    done
+    check_run 5096876    381332    220  47326693    -j 5 -s 10000001 1e8
+    check_run 203280221  -         336  3842610773  -j 4 4294967296
+fi
+
 echo
 echo "Invalid input is rejected"
 expect_reject "no arguments"
@@ -158,6 +170,14 @@ expect_reject "START > N"                -s 10 5
 expect_reject "START = 0"                -s 0 10
 expect_reject "10^12 without -f"         1e12
 expect_reject "-l with -t"               -l -t 100
+if (( HAS_J )); then
+    expect_reject "-j 0"                 -j 0 100
+    expect_reject "-j too many"          -j 1025 100
+    expect_reject "-j letters"           -j abc 100
+    expect_reject "-j without a value"   -j
+else
+    expect_reject "-j (serial build)"    -j 2 100
+fi
 
 echo
 echo "$pass passed, $fail failed"
