@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Command-line tests for ./primes.   Usage: ./test.sh [--long]
+# BIN=path/to/binary ./test.sh tests another build (e.g. ./omp/primes_omp).
 set -u
 cd "$(dirname "$0")"
 
-BIN=./primes
+BIN=${BIN:-./primes}
 REF=./tests/refprimes
 LONG=0
 [[ ${1:-} == --long ]] && LONG=1

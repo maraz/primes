@@ -5,4 +5,8 @@
 # omit .o files and the executable
 *.o
 primes
+primes_omp
+tests/unit_test
+tests/unit_test_omp
+tests/refprimes
 

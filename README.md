@@ -7,6 +7,8 @@ and twin primes.
 
 License: 3-clause BSD.
 
+A multi-threaded (OpenMP) version is in [omp/](omp/README.md): `make omp` builds `omp/primes_omp`.
+
 ----
 
 Indicative output (primes up to 2e12):   
