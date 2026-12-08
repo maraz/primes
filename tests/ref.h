@@ -3,7 +3,8 @@
  *
  *   is_prime_trial : plain trial division (for small n)
  *   is_prime_mr    : deterministic Miller-Rabin for all 64-bit n
- *                    (bases 2..37 are proven sufficient for n < 3.3 * 10^24)
+ *                    (bases 2..37 are proven sufficient for
+ *                    n < 318665857834031151167461 ~ 3.18 * 10^23 > 2^64)
  */
 #ifndef REF_H
 #define REF_H
