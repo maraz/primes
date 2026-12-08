@@ -10,7 +10,7 @@ License: 3-clause BSD.
 ----
 
 Indicative output (primes up to 2e12):   
-
+```
 $ ./primes -f 2e12
 
 Sieve of Eratosthenes (segmented, 64-bit)
@@ -63,7 +63,7 @@ Twin primes  (pi2(x) = twin pairs (p, p+2) with p+2 <= x; Hardy-Littlewood:
      100,000,000,000    224,376,048   0.2244    224,368,864.68           1.0000
    1,000,000,000,000  1,870,585,220   0.1871  1,870,559,866.83           1.0000
    2,000,000,000,000  3,552,770,943   0.1776  3,552,817,064.54           1.0000
-
+```
 
 ----
 
